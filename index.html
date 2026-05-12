@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>龙盛活力小镇 - 首月顾问团队工作与阶段成果</title>
+  
+  <!-- 引入 Tailwind CSS (用于样式) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 引入 React (用于交互) -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- 引入 Babel (用于在浏览器中编译 JSX) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- 引入 Phosphor Icons (轻量级精美图标库) -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <style>
+    /* 自定义页面切换动画 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    
+    /* 滚动条美化 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-200">
+  
+  <!-- React 应用挂载点 -->
+  <div id="root"></div>
+
+  <!-- React 业务逻辑代码 -->
+  <script type="text/babel">
+    const { useState } = React;
+
+    // ==========================================
+    // 数据模型区域 (如果下个月有数据更新，直接改这里)
+    // ==========================================
+
+    const coreStats = [
+      { icon: 'ph-fill ph-buildings', label: '项目本体', value: '约 6 万㎡', desc: '包含22栋建筑，转型中', breakdown: '具备办公、公寓、婚宴、空置商业及滨水接口，是复合盘活的基础。', color: 'text-blue-600', bg: 'bg-blue-50' },
+      { icon: 'ph-fill ph-map-pin', label: '交通可达', value: '3-5 分钟', desc: '距呼兰路站300-480米', breakdown: '优势明确，但真实到达体验仍受沿线界面、导视和入口识别影响。', color: 'text-emerald-600', bg: 'bg-emerald-50' },
+      { icon: 'ph-fill ph-users', label: '核心人口', value: '26-27 万人', desc: '可追溯核心人口底盘', breakdown: '庙行镇实有9.94万 + 张庙街道常住16.7万。(注：3公里总盘估算43-55万)', color: 'text-orange-600', bg: 'bg-orange-50' },
+      { icon: 'ph-fill ph-briefcase', label: '办公产业', value: '65-66 万㎡', desc: '近端/对街可识别产业载体', breakdown: '智力产业园(规划50万/已建17万) + 科创港8.44万 + 卓越/开伦等近端载体。', color: 'text-indigo-600', bg: 'bg-indigo-50' },
+      { icon: 'ph-fill ph-house-line', label: '青年租住', value: '约 2,000 套', desc: '近端可识别长租及服务公寓', breakdown: '柚米寓205套 + 考拉二期882套 + 原魔方约400套 + 卓越约320套等。', color: 'text-pink-600', bg: 'bg-pink-50' },
+      { icon: 'ph-fill ph-shopping-bag', label: '商业供给', value: '35-40 万㎡', desc: '3公里既有商业及园区配套', breakdown: '存量35-40万㎡，未来新增15-18万㎡。龙盛需做内容识别而非补数量。', color: 'text-purple-600', bg: 'bg-purple-50' },
+    ];
+
+    const aptData = [
+      { name: '龙盛柚米寓', size: '205套', desc: '园区内集中式公寓，最直接内生客群，可优先验证便利、轻餐。' },
+      { name: '考拉科创港二期', size: '882套', desc: '近端明确青年租住，适合轻餐/咖啡/社群活动。' },
+      { name: '原魔方公寓', size: '约380-400套', desc: '产品较老，总价敏感，不宜作为中高端消费依据。' },
+      { name: '卓越相关租住/酒店', size: '约320套', desc: '距龙盛近，商务与租住重叠，可支撑工作日轻餐会客。' },
+      { name: '方隅·云涛公寓', size: '规模待补证', desc: '中端青年社区，配有公区，支撑下班轻社交。' }
+    ];
+
+    const meetingsData = [
+      { date: '4月11日', title: '项目启动交流', focus: '存量资产盘活、原婚庆楼转型、公寓与办公基础盘、园区整体升级逻辑', outcome: '明确龙盛不是单一楼栋空置问题，而是整体经营逻辑升级问题；提出原婚庆楼需进入多方案比选，办公和公寓板块宜作为稳定基础盘。' },
+      { date: '4月22日', title: '运营组织与招商策略', focus: '商业定位、招商策略、活动测试、运营组织、EKA经验借鉴', outcome: '明确“定位判断—活动测试—精准招商—运营协同”的路径；建议建立商户台账、品牌接触台账、活动排期、现场问题闭环和周例会机制。' },
+      { date: '4月28日', title: '方向池讨论', focus: '宠物经济、年轻化社群、特色餐饮、婚宴分时利用、机器人及AI应用场景', outcome: '形成宠物友好、青年社群、复合餐饮等方向池，并明确需按市场需求、空间适配、专业团队、持续运营和投入回报继续筛选。' },
+      { date: '5月8日', title: '专家与行业资源座谈', focus: '复合餐饮、主理人空间、活动空间、品牌发布、青年社群、无人机表演与应用场景', outcome: '补充主理人运营、大型活动、无人机表演及低空应用资源判断；将方向池从“创意清单”进一步转化为“可验证清单”。' }
+    ];
+
+    const fieldTripsData = [
+      { date: '4月11日', title: '第一次：本体与入口', focus: '项目本体、入口界面、楼栋关系、空置载体、滨水步道与公园连接', outcome: '初步确认龙盛并非缺少空间资源，而是现有资源尚未被有效组织成清晰的消费场景；硬件基础具备盘活条件，但入口识别和主动停留理由需强化。' },
+      { date: '4月20日', title: '第二次：到达与周边', focus: '地铁到达路径、住宅、公寓、底商、生活配套和周边客群', outcome: '地铁距离具备优势，但真实到达体验仍受沿线界面、导视和入口识别影响；周边有人群基础，但不会自动转化为园区消费。' },
+      { date: '4月28日', title: '第三次：滨水与对街', focus: '智力公园、蕰藻浜沿线、建国酒店、考拉公寓、对街智力产业园', outcome: '滨水资源具备借势价值但偏公共休闲，消费尚未形成；对街产业园强化了近端办公客群基础，需通过午间产品和会客内容转化消费。' },
+      { date: '5月3日', title: '第四次：节假日与夜间', focus: '三公里范围、节假日人流、智慧湾参照、共富海鲜面馆', outcome: '实测智力公园有休闲人流但不等于消费转化；共富海鲜面馆验证了区域存在目的性消费（客单80-224元），关键在于产品理由是否明确。' }
+    ];
+
+    const policyResearch = [
+      "宝山区消费和餐饮市场存在一定压力，餐饮及消费类业态不能简单乐观判断，需要结合现场经营状态谨慎验证。",
+      "庙行镇常住人口、租住人口和跨区通勤人群构成复杂，龙盛未来应关注租住青年、通勤人群、产业园员工、周边家庭和短住商务人群的复合需求。",
+      "龙盛周边并非完全缺少商业供给，而是缺少能够形成鲜明内容识别和持续到访理由的特色场景。",
+      "交通和公共资源不能自动转化为项目价值，必须通过入口、动线、活动节点、商业内容和运营组织进行承接。",
+      "第二月应增加宝山区政策资源与项目方向匹配研究，重点关注商业能级提升、首店、文旅商融合、夜间经济、机器人及科创街区等方向，寻找更好的政策叙事和政府沟通空间。"
+    ];
+
+    const expertInsights = [
+      { name: '易介中', title: '重点提出原婚庆楼转型背后的“动与静”战略判断', focus: '一条路径是延续原有婚庆文化基础，向喜文化、仪式感、婚姻内容综合体方向深化；另一条路径则是跳出传统婚庆逻辑，重新判断园区是否需要转向更具活力和传播性的内容方向。', value: '其价值在于把原婚庆楼的讨论从“引入什么业态”提升到“园区未来选择哪一种定位逻辑”。这不是单一招商建议，而是涉及项目定位、客群结构、投资节奏、运营能力和品牌叙事的战略分岔口。' },
+      { name: '徐超', title: '重点提出夜经济和年轻化目的地思路', focus: '建议研究夜间活力、音乐现场、Livehouse、潮流音乐主题小镇等方向，并以社交媒体打卡ins乐园平替、深圳十亩地相关夜经济运营方等作为参照。', value: '其价值在于把龙盛的机会从“周边配套补充”进一步推向“年轻人愿意专程到访的目的地”。这一方向提示项目不能只围绕白天办公、公寓和基础配套做文章，而应结合原婚庆楼大空间、广场等条件，研究夜间消费与潮流内容。' },
+      { name: 'Kimi (天物有所)', title: '复合餐饮、主理人商业、空间场景聚合的培育路径', focus: '龙盛未来若引入餐饮和主理人内容，不宜按传统铺位出租逻辑推进，而应把优质主理人商业作为项目内容资产进行培育，通过空间支持、运营扶持、活动组织和传播协同，形成可持续的场景吸引力。', value: '价值在于将“餐饮方向”具体化为“内容聚合空间”的路径。对龙盛一号楼有较强参考：可围绕餐饮、咖啡、书店、活动形成集中性节点，而不是单纯切分铺位。同时提示应重点挖掘滨水楼栋与公园、步道的场景价值。' },
+      { name: 'BEN', title: '大型活动、品牌发布、舞台内容与复合活动空间', focus: '判断龙盛挑高空间、广场和婚宴场地能否承接发布会、团建、市集和夜间活动。', value: '提示活动空间应优先考虑可复用、可试错。验证了项目作为独立复合活动空间的可行性。' },
+      { name: '私迪航空科技', title: '无人机编队表演与低空应用场景', focus: '无人机编队表演、地标广告、文旅驻场、大型活动、园区应用与安全边界。', value: '将机器人及AI应用方向进一步扩展为低空应用和无人机天地场域表演场景，补充园区夜间活动、品牌发布、科创展示和安全管理的资源验证。' }
+    ];
+
+    // ==========================================
+    // 组件区域
+    // ==========================================
+
+    const TabButton = ({ active, iconClass, label, onClick }) => (
+      <button
+        onClick={onClick}
+        className={`flex items-center w-full px-4 py-3 rounded-xl transition-all duration-300 ${
+          active 
+            ? 'bg-blue-600 text-white shadow-md shadow-blue-200' 
+            : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+        }`}
+      >
+        <i className={`${iconClass} text-xl mr-3 ${active ? 'text-white' : 'text-slate-400'}`}></i>
+        <span className="font-medium">{label}</span>
+      </button>
+    );
+
+    const Card = ({ children, className = '' }) => (
+      <div className={`bg-white rounded-2xl shadow-sm border border-slate-200 p-6 ${className}`}>
+        {children}
+      </div>
+    );
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('summary');
+
+      return (
+        <div className="min-h-screen flex flex-col md:flex-row">
+          
+          {/* 侧边导航栏 */}
+          <aside className="w-full md:w-64 bg-white border-r border-slate-200 shrink-0 sticky top-0 md:h-screen z-10">
+            <div className="p-6">
+              <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center">
+                <span className="bg-blue-600 w-2 h-6 rounded-full mr-2"></span>
+                龙盛活力小镇
+              </h1>
+              <p className="text-xs text-slate-500 mt-2">首月顾问团队工作与阶段成果</p>
+            </div>
+            
+            <nav className="px-4 pb-6 space-y-1 flex md:block overflow-x-auto md:overflow-visible">
+              <div className="flex md:flex-col gap-2 min-w-max md:min-w-0">
+                <TabButton active={activeTab === 'summary'} iconClass="ph-fill ph-chart-bar" label="核心研判" onClick={() => setActiveTab('summary')} />
+                <TabButton active={activeTab === 'data'} iconClass="ph-fill ph-activity" label="数据底盘" onClick={() => setActiveTab('data')} />
+                <TabButton active={activeTab === 'journey'} iconClass="ph-bold ph-magnifying-glass" label="工作历程" onClick={() => setActiveTab('journey')} />
+                <TabButton active={activeTab === 'experts'} iconClass="ph-fill ph-chat-circle" label="专家洞察" onClick={() => setActiveTab('experts')} />
+                <TabButton active={activeTab === 'next'} iconClass="ph-fill ph-target" label="总结与计划" onClick={() => setActiveTab('next')} />
+              </div>
+            </nav>
+            
+            <div className="hidden md:block absolute bottom-0 w-full p-6 bg-slate-50/50 border-t border-slate-100">
+              <div className="flex items-center text-xs text-slate-500">
+                <i className="ph-fill ph-file-text text-lg mr-2"></i>
+                内部参阅版 · 2026年5月
+              </div>
+            </div>
+          </aside>
+
+          {/* 主内容区 */}
+          <main className="flex-1 p-6 md:p-10 max-w-6xl mx-auto w-full overflow-y-auto">
+            
+            {/* 头部大图区 */}
+            <div className="mb-10 bg-gradient-to-br from-slate-900 to-blue-900 rounded-3xl p-8 md:p-12 text-white shadow-xl relative overflow-hidden">
+              <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-0 right-20 w-40 h-40 bg-blue-400 opacity-10 rounded-full blur-2xl"></div>
+              
+              <div className="relative z-10">
+                <span className="inline-block px-3 py-1 bg-blue-500/30 text-blue-100 rounded-full text-xs font-semibold tracking-wider mb-4 border border-blue-400/30">
+                  何根祥顾问团队
+                </span>
+                <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">
+                  从项目底盘判断到方向池形成
+                </h2>
+                <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-5 mt-6 inline-block max-w-3xl shadow-lg">
+                  <p className="text-lg font-medium text-blue-50">
+                    "龙盛<span className="text-white font-bold border-b-2 border-emerald-400">不是缺外部资源</span>，而是需要把人、租住、办公、商业、公园、滨水和轨道交通重新组织成<span className="text-white font-bold">到访理由、消费场景和运营转化路径</span>。"
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* 内容切换区 */}
+            <div className="animate-fade-in">
+              
+              {/* TAB 1: 核心研判 */}
+              {activeTab === 'summary' && (
+                <div className="space-y-8">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-2xl font-bold text-slate-900">数据化成果摘要</h3>
+                    <span className="text-sm text-slate-500 bg-white px-3 py-1 rounded-full shadow-sm border border-slate-200">阶段性判断</span>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {coreStats.map((stat, i) => (
+                      <div key={i} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow group flex flex-col h-full">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className={`p-3 rounded-xl ${stat.bg} ${stat.color} group-hover:scale-110 transition-transform`}>
+                            <i className={`${stat.icon} text-2xl`}></i>
+                          </div>
+                          <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">{stat.label}</span>
+                        </div>
+                        <div>
+                          <h4 className="text-2xl font-black text-slate-900">{stat.value}</h4>
+                          <p className="text-sm font-bold text-slate-700 mt-1">{stat.desc}</p>
+                        </div>
+                        <div className="mt-auto pt-4">
+                          <div className="bg-slate-50 border border-slate-100 rounded-lg p-3">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">口径说明 / 构成</span>
+                            <p className="text-xs text-slate-600 leading-relaxed">{stat.breakdown}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                    <Card className="bg-gradient-to-br from-blue-50 to-white">
+                      <h4 className="font-bold text-lg mb-4 flex items-center text-blue-900">
+                        <i className="ph-fill ph-map-pin text-xl mr-2 text-blue-600"></i>区位与公共场景
+                      </h4>
+                      <ul className="space-y-3 text-sm text-slate-600">
+                        <li className="flex items-start"><i className="ph-fill ph-check-circle text-lg mr-2 mt-0.5 text-blue-500 shrink-0"></i> 智力公园与龙盛零距离相邻；蕰藻浜滨水步道已贯通。</li>
+                        <li className="flex items-start"><i className="ph-fill ph-check-circle text-lg mr-2 mt-0.5 text-blue-500 shrink-0"></i> 可形成“地铁—公园—水岸—龙盛”复合动线。</li>
+                        <li className="flex items-start"><i className="ph-fill ph-warning-circle text-lg mr-2 mt-0.5 text-orange-500 shrink-0"></i> 挑战：公共空间尚未转化为园区消费，需导视与入口组织。</li>
+                      </ul>
+                    </Card>
+                    <Card className="bg-gradient-to-br from-emerald-50 to-white">
+                      <h4 className="font-bold text-lg mb-4 flex items-center text-emerald-900">
+                        <i className="ph-fill ph-storefront text-xl mr-2 text-emerald-600"></i>商业竞争环境
+                      </h4>
+                      <ul className="space-y-3 text-sm text-slate-600">
+                        <li className="flex items-start"><i className="ph-fill ph-check-circle text-lg mr-2 mt-0.5 text-emerald-500 shrink-0"></i> 区域商业存量约35-40万㎡，未来新增15-18万㎡。</li>
+                        <li className="flex items-start"><i className="ph-fill ph-check-circle text-lg mr-2 mt-0.5 text-emerald-500 shrink-0"></i> 存在共富海鲜面馆（人均80-200元）等目的性消费验证。</li>
+                        <li className="flex items-start"><i className="ph-fill ph-warning-circle text-lg mr-2 mt-0.5 text-orange-500 shrink-0"></i> 结论：机会不在补数量，而在做内容识别、差异化目的地。</li>
+                      </ul>
+                    </Card>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: 数据底盘 */}
+              {activeTab === 'data' && (
+                <div className="space-y-8">
+                  <h3 className="text-2xl font-bold text-slate-900">核心基础盘剖析</h3>
+                  
+                  <Card>
+                    <div className="flex items-center justify-between mb-6">
+                      <div>
+                        <h4 className="text-lg font-bold flex items-center">
+                          <i className="ph-fill ph-users text-xl mr-2 text-pink-500"></i>公寓与青年租住客群 (约2,000套)
+                        </h4>
+                        <p className="text-sm text-slate-500 mt-1">青年客群真实存在，是夜间轻社交、咖啡轻餐的重要基础</p>
+                      </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                          <tr>
+                            <th className="py-3 px-4 font-bold">项目名称</th>
+                            <th className="py-3 px-4 font-bold">规模</th>
+                            <th className="py-3 px-4 font-bold">核心判断</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {aptData.map((row, idx) => (
+                            <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
+                              <td className="py-3 px-4 font-medium text-slate-800">{row.name}</td>
+                              <td className="py-3 px-4 text-slate-600">
+                                <span className="bg-pink-50 text-pink-700 px-2 py-1 rounded text-xs font-semibold">{row.size}</span>
+                              </td>
+                              <td className="py-3 px-4 text-slate-600 leading-relaxed">{row.desc}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </Card>
+
+                  <Card>
+                    <div className="flex items-center justify-between mb-6">
+                      <div>
+                        <h4 className="text-lg font-bold flex items-center">
+                          <i className="ph-fill ph-briefcase text-xl mr-2 text-indigo-500"></i>办公产业底盘 (约65-66万㎡)
+                        </h4>
+                        <p className="text-sm text-slate-500 mt-1">从对街到1公里连续分布，具备直接验证价值</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="border border-slate-100 rounded-xl p-5 bg-slate-50/50">
+                        <div className="text-xs text-indigo-600 font-bold mb-2">产业总盘</div>
+                        <div className="font-bold text-slate-800 text-base">上海智力产业园 (约50万㎡)</div>
+                        <p className="text-sm text-slate-600 mt-2 leading-relaxed">最重要的对街资源总盘。一期已建17万㎡。工作日办公消费、商务会客的核心外部客群基础。</p>
+                      </div>
+                      <div className="border border-slate-100 rounded-xl p-5 bg-slate-50/50">
+                        <div className="text-xs text-indigo-600 font-bold mb-2">近端产业</div>
+                        <div className="font-bold text-slate-800 text-base">宝山科创港 (约8.44万㎡)</div>
+                        <p className="text-sm text-slate-600 mt-2 leading-relaxed">距龙盛0.5-0.6公里，可验证工作日午餐、咖啡会客、企业活动和产品发布需求。</p>
+                      </div>
+                      <div className="border border-slate-100 rounded-xl p-5 bg-slate-50/50">
+                        <div className="text-xs text-indigo-600 font-bold mb-2">近端产业</div>
+                        <div className="font-bold text-slate-800 text-base">开伦智汇园 (约0.91万㎡)</div>
+                        <p className="text-sm text-slate-600 mt-2 leading-relaxed">距离近(300-500m)，滨河环境好。咖啡会客、午间简餐、下班轻社交的补充来源。</p>
+                      </div>
+                      <div className="border border-slate-100 rounded-xl p-5 bg-blue-50/50">
+                        <div className="text-xs text-blue-600 font-bold mb-2">在建增量</div>
+                        <div className="font-bold text-slate-800 text-base">智力广场 (约10万㎡)</div>
+                        <p className="text-sm text-slate-600 mt-2 leading-relaxed">预计2027年10月全面竣工。未来两年最重要的外部变量之一，需提前跟踪企业招商与活动需求。</p>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+              )}
+
+              {/* TAB 3: 工作历程 */}
+              {activeTab === 'journey' && (
+                <div className="space-y-8">
+                  <div className="mb-6">
+                    <h3 className="text-2xl font-bold text-slate-900 mb-2">首月顾问工作纪实</h3>
+                    <p className="text-slate-600 leading-relaxed">
+                      本阶段工作并非直接形成最终定位或招商方案，而是先完成项目底盘判断、问题识别、方向池建立和资源验证启动。
+                      核心价值是将会议沟通、现场观察、线上资料和专家判断进行<span className="font-bold text-blue-600">交叉验证</span>。
+                    </p>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    {/* 会议栏 */}
+                    <div>
+                      <h4 className="text-lg font-bold text-slate-800 mb-6 flex items-center border-b border-slate-200 pb-3">
+                        <i className="ph-fill ph-chat-circle text-xl mr-2 text-blue-500"></i>项目会议与专项沟通
+                      </h4>
+                      <div className="space-y-4">
+                        {meetingsData.map((mtg, idx) => (
+                          <Card key={idx} className="hover:border-blue-200 transition-colors bg-white">
+                            <div className="flex justify-between items-start mb-3 border-b border-slate-100 pb-3">
+                              <span className="bg-blue-50 text-blue-700 font-bold text-sm px-3 py-1 rounded-full">{mtg.date}</span>
+                              <span className="text-slate-800 font-bold">{mtg.title}</span>
+                            </div>
+                            <div className="mb-4">
+                              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1 flex items-center">
+                                <i className="ph-bold ph-magnifying-glass text-sm mr-1"></i> 讨论重点
+                              </span>
+                              <p className="text-sm text-slate-600">{mtg.focus}</p>
+                            </div>
+                            <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 relative">
+                              <div className="absolute top-0 left-0 w-1 h-full bg-blue-500 rounded-l-xl"></div>
+                              <span className="text-xs font-bold text-blue-700 block mb-1.5 uppercase tracking-wider flex items-center">
+                                <i className="ph-fill ph-target text-sm mr-1"></i> 形成成果与核心结论
+                              </span>
+                              <p className="text-sm text-slate-800 font-medium leading-relaxed">{mtg.outcome}</p>
+                            </div>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 考察栏 */}
+                    <div>
+                      <h4 className="text-lg font-bold text-slate-800 mb-6 flex items-center border-b border-slate-200 pb-3">
+                        <i className="ph-fill ph-map-pin text-xl mr-2 text-emerald-500"></i>四次线下实地考察
+                      </h4>
+                      <div className="space-y-4">
+                        {fieldTripsData.map((trip, idx) => (
+                          <Card key={idx} className="hover:border-emerald-200 transition-colors bg-white">
+                            <div className="flex items-center mb-3 border-b border-slate-100 pb-3">
+                              <div className="w-2 h-2 rounded-full bg-emerald-500 mr-2"></div>
+                              <span className="text-slate-500 text-sm font-medium mr-3">{trip.date}</span>
+                              <span className="text-slate-800 font-bold">{trip.title}</span>
+                            </div>
+                            <div className="mb-4">
+                              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1 flex items-center">
+                                <i className="ph-bold ph-magnifying-glass text-sm mr-1"></i> 考察重点
+                              </span>
+                              <p className="text-sm text-slate-600">{trip.focus}</p>
+                            </div>
+                            <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 relative">
+                              <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500 rounded-l-xl"></div>
+                              <span className="text-xs font-bold text-emerald-700 block mb-1.5 uppercase tracking-wider flex items-center">
+                                <i className="ph-fill ph-target text-sm mr-1"></i> 现场验证结论
+                              </span>
+                              <p className="text-sm text-slate-800 font-medium leading-relaxed">{trip.outcome}</p>
+                            </div>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 政策研究 */}
+                  <Card className="bg-gradient-to-r from-slate-800 to-slate-900 text-white mt-8 border-0">
+                    <h4 className="text-lg font-bold mb-4 flex items-center text-blue-300">
+                      <i className="ph-fill ph-book-open text-xl mr-2"></i>线上资料与政策研究方向
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                      {policyResearch.map((policy, idx) => (
+                        <div key={idx} className="flex items-start">
+                          <i className="ph-bold ph-caret-right text-lg text-blue-400 shrink-0 mt-0.5"></i>
+                          <p className="text-sm text-slate-300 leading-relaxed">{policy}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </Card>
+                </div>
+              )}
+
+              {/* TAB 4: 专家洞察 */}
+              {activeTab === 'experts' && (
+                <div className="space-y-8">
+                  <div className="mb-6">
+                    <h3 className="text-2xl font-bold text-slate-900 mb-2">专家座谈与行业资源交流</h3>
+                    <p className="text-slate-600 leading-relaxed">
+                      现场可以回答“现在是什么状态”，但项目后续能否走内容型、活动型、社群型路径，需要真实做过相关项目的人进行经验校正。
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-6">
+                    {expertInsights.map((expert, idx) => (
+                      <Card key={idx} className="relative overflow-hidden group border-slate-200">
+                        <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-blue-500 to-indigo-400"></div>
+                        <div className="pl-4">
+                          <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 border-b border-slate-100 pb-4">
+                            <div className="flex items-center">
+                              <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-700 font-bold text-xl mr-4 shrink-0 border border-blue-100">
+                                {expert.name.substring(0, 1)}
+                              </div>
+                              <div>
+                                <h4 className="font-bold text-slate-900 text-lg">{expert.name}</h4>
+                                <p className="text-sm text-slate-500 font-medium">{expert.title}</p>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2 flex items-center">
+                                <i className="ph-fill ph-chat-circle text-sm mr-1"></i> 讨论重点
+                              </span>
+                              <p className="text-sm text-slate-700 leading-relaxed">
+                                {expert.focus}
+                              </p>
+                            </div>
+                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                              <span className="text-xs font-bold text-blue-600 uppercase tracking-wider block mb-2 flex items-center">
+                                <i className="ph-fill ph-lightbulb text-sm mr-1"></i> 对龙盛的价值
+                              </span>
+                              <p className="text-sm text-slate-800 font-medium leading-relaxed">
+                                {expert.value}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 5: 总结与计划 */}
+              {activeTab === 'next' && (
+                <div className="space-y-8">
+                  
+                  {/* 核心结论墙 */}
+                  <div className="bg-gradient-to-br from-blue-900 to-indigo-900 rounded-2xl p-8 md:p-10 text-white shadow-xl relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-8 opacity-10">
+                      <i className="ph-fill ph-flag text-9xl"></i>
+                    </div>
+                    <div className="relative z-10">
+                      <span className="inline-block px-3 py-1 bg-white/20 text-blue-100 rounded-full text-xs font-bold tracking-wider mb-6">
+                        第七章：首月工作总结
+                      </span>
+                      <h3 className="text-2xl font-bold mb-6 text-emerald-400">
+                        项目当前并非单纯缺少资源供给，而是缺少将既有资源转化为项目价值的系统组织能力。
+                      </h3>
+                      <div className="space-y-4 text-slate-200 text-sm md:text-base leading-relaxed">
+                        <p>周边人口、轨道交通、公寓租住、办公产业、智力公园和蕰藻浜滨水步道等外部条件已经具备，但尚未形成对龙盛自身的稳定导流、清晰认知、停留消费和持续活动支撑。</p>
+                        <p>因此，下一阶段工作的重点，不应停留在单点招商或单一业态引入，而应围绕 <span className="font-bold text-white border-b border-emerald-400 pb-0.5">“到访理由建立、内容场景组织、空间承接能力、运营转化机制”</span> 展开验证。</p>
+                        <div className="bg-white/10 p-5 rounded-xl border border-white/20 mt-6 backdrop-blur-sm">
+                          <p className="font-medium text-white italic">
+                            "招商不能以填满空铺为目标，而应优先寻找能代表项目未来气质的种子品牌；龙盛需要建立项目运营中枢... 目标不是给出一个完整的定位口号，而是帮助业主方在真实条件的基础上，走出一条可以持续推进、可以及时调整的路。"
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 下阶段计划列表 */}
+                  <div className="mt-10">
+                    <h3 className="text-xl font-bold text-slate-900 mb-6 border-l-4 border-blue-600 pl-3">第二月工作衔接建议</h3>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Card className="hover:shadow-md transition-shadow">
+                        <div className="flex items-start mb-3">
+                          <div className="bg-blue-100 p-2 rounded-lg mr-3 text-blue-600 font-bold w-8 h-8 flex items-center justify-center">1</div>
+                          <h4 className="font-bold text-slate-800 text-lg pt-1">深化方向池</h4>
+                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed pl-11">围绕滨水复合目的地、场景型品质轻餐与咖啡复合空间、独立复合活动空间、青年社群内容、宠物友好轻量试点，以及机器人、无人机与低空应用展示等方向，形成统一判断表。</p>
+                      </Card>
+
+                      <Card className="hover:shadow-md transition-shadow">
+                        <div className="flex items-start mb-3">
+                          <div className="bg-emerald-100 p-2 rounded-lg mr-3 text-emerald-600 font-bold w-8 h-8 flex items-center justify-center">2</div>
+                          <h4 className="font-bold text-slate-800 text-lg pt-1">完成重点空间适配判断</h4>
+                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed pl-11">结合业主方资产台账，对原婚庆楼、22号楼、中央广场、大食堂、滨水节点、智力公园连接路径等重点空间进行适配分析。</p>
+                      </Card>
+
+                      <Card className="hover:shadow-md transition-shadow">
+                        <div className="flex items-start mb-3">
+                          <div className="bg-purple-100 p-2 rounded-lg mr-3 text-purple-600 font-bold w-8 h-8 flex items-center justify-center">3</div>
+                          <h4 className="font-bold text-slate-800 text-lg pt-1">形成外部资源对接进展表</h4>
+                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed pl-11">梳理已交流专家、已邀约资源、拟到场资源、可继续跟进资源、暂不建议推进资源，以及需要业主方配合的条件。</p>
+                      </Card>
+
+                      <Card className="hover:shadow-md transition-shadow">
+                        <div className="flex items-start mb-3">
+                          <div className="bg-orange-100 p-2 rounded-lg mr-3 text-orange-600 font-bold w-8 h-8 flex items-center justify-center">4</div>
+                          <h4 className="font-bold text-slate-800 text-lg pt-1">开展宝山区政策匹配研究</h4>
+                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed pl-11">重点研究商业能级提升、首店和创新概念店、夜间经济、甜蜜经济、机器人及智能制造、应用场景开放、科创街区、人才公寓和青年服务等方向。</p>
+                      </Card>
+                      
+                      <Card className="md:col-span-2 border-slate-800 bg-slate-50">
+                        <div className="flex items-start mb-3">
+                          <div className="bg-slate-800 text-white p-2 rounded-lg mr-3 font-bold w-8 h-8 flex items-center justify-center">5</div>
+                          <h4 className="font-bold text-slate-800 text-lg pt-1">评估轻量试点建议 (MVP)</h4>
+                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed pl-11 mb-4">可围绕以下方向，研究可操作的试点路径：</p>
+                        <div className="pl-11 grid grid-cols-2 md:grid-cols-3 gap-3">
+                          <span className="text-xs font-medium bg-white border border-slate-200 px-3 py-2 rounded shadow-sm text-slate-700 flex items-center"><i className="ph-fill ph-check-circle text-emerald-500 mr-2 text-base"></i> 宠物友好周末活动</span>
+                          <span className="text-xs font-medium bg-white border border-slate-200 px-3 py-2 rounded shadow-sm text-slate-700 flex items-center"><i className="ph-fill ph-check-circle text-emerald-500 mr-2 text-base"></i> 主理人餐饮交流</span>
+                          <span className="text-xs font-medium bg-white border border-slate-200 px-3 py-2 rounded shadow-sm text-slate-700 flex items-center"><i className="ph-fill ph-check-circle text-emerald-500 mr-2 text-base"></i> 小型品牌发布</span>
+                          <span className="text-xs font-medium bg-white border border-slate-200 px-3 py-2 rounded shadow-sm text-slate-700 flex items-center"><i className="ph-fill ph-check-circle text-emerald-500 mr-2 text-base"></i> 青年社群夜间活动</span>
+                          <span className="text-xs font-medium bg-white border border-slate-200 px-3 py-2 rounded shadow-sm text-slate-700 flex items-center"><i className="ph-fill ph-check-circle text-emerald-500 mr-2 text-base"></i> 无人机应用展示</span>
+                          <span className="text-xs font-medium bg-white border border-slate-200 px-3 py-2 rounded shadow-sm text-slate-700 flex items-center"><i className="ph-fill ph-check-circle text-emerald-500 mr-2 text-base"></i> 公园滨水联动</span>
+                        </div>
+                      </Card>
+                    </div>
+                  </div>
+                  
+                </div>
+              )}
+              
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    // 渲染应用
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
